@@ -768,6 +768,20 @@
       launchCurrentRace();
     });
 
+    // Pestañas móviles del Garaje (Taller / Mapa / Stats)
+    const garageScreenEl = document.getElementById('screen-garage');
+    document.querySelectorAll('.mob-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.mobTab;
+        Ruta28.audio.playClick();
+        document.querySelectorAll('.mob-tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        garageScreenEl.classList.remove('mobile-tab-lsc', 'mobile-tab-map', 'mobile-tab-stats');
+        garageScreenEl.classList.add('mobile-tab-' + tab);
+        if (tab === 'map' && mapUI) mapUI.render();
+      });
+    });
+
     // Cerrar modales con botón [data-close]
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => {

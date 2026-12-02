@@ -73,6 +73,36 @@
       if (!canvas) return;
       const zFactor = isExpanded ? 1.85 : 1.0;
 
+      const selectAtPoint = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (clientX - rect.left) * scaleX;
+        const my = (clientY - rect.top) * scaleY;
+
+        const z = isExpanded ? 2.1 : this.zoom * zFactor;
+        const px = isExpanded ? 0 : this.panX;
+        const py = isExpanded ? 0 : this.panY;
+
+        let clicked = null;
+        let minD = 24;
+        Ruta28.WORKSHOPS.forEach((ws) => {
+          const sx = canvas.width / 2 + (ws.x + px) * z;
+          const sy = canvas.height / 2 + (ws.y + py) * z;
+          const d = Math.hypot(mx - sx, my - sy);
+          if (d < minD) {
+            minD = d;
+            clicked = ws;
+          }
+        });
+
+        if (clicked) {
+          this.activeWorkshopId = clicked.id;
+          this.render();
+          if (this.onSelectWorkshop) this.onSelectWorkshop(clicked);
+        }
+      };
+
       canvas.addEventListener('mousedown', (e) => {
         this.dragging = true;
         this.dragMoved = false;
@@ -98,35 +128,38 @@
         this.dragging = false;
       });
 
+      canvas.addEventListener('touchstart', (e) => {
+        if (!e.touches[0]) return;
+        this.dragging = true;
+        this.dragMoved = false;
+        this.lastX = e.touches[0].clientX;
+        this.lastY = e.touches[0].clientY;
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (!this.dragging || !e.touches[0]) return;
+        const dx = e.touches[0].clientX - this.lastX;
+        const dy = e.touches[0].clientY - this.lastY;
+        if (Math.hypot(dx, dy) > 4) this.dragMoved = true;
+        this.lastX = e.touches[0].clientX;
+        this.lastY = e.touches[0].clientY;
+        if (!isExpanded) {
+          this.panX += dx / this.zoom;
+          this.panY += dy / this.zoom;
+          this.render();
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (this.dragging && !this.dragMoved && e.changedTouches[0]) {
+          selectAtPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+        this.dragging = false;
+      });
+
       canvas.addEventListener('click', (e) => {
         if (this.dragMoved) return;
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const mx = (e.clientX - rect.left) * scaleX;
-        const my = (e.clientY - rect.top) * scaleY;
-
-        const z = isExpanded ? 2.1 : this.zoom * zFactor;
-        const px = isExpanded ? 0 : this.panX;
-        const py = isExpanded ? 0 : this.panY;
-
-        let clicked = null;
-        let minD = 20;
-        Ruta28.WORKSHOPS.forEach((ws) => {
-          const sx = canvas.width / 2 + (ws.x + px) * z;
-          const sy = canvas.height / 2 + (ws.y + py) * z;
-          const d = Math.hypot(mx - sx, my - sy);
-          if (d < minD) {
-            minD = d;
-            clicked = ws;
-          }
-        });
-
-        if (clicked) {
-          this.activeWorkshopId = clicked.id;
-          this.render();
-          if (this.onSelectWorkshop) this.onSelectWorkshop(clicked);
-        }
+        selectAtPoint(e.clientX, e.clientY);
       });
 
       canvas.addEventListener('mousemove', (e) => {

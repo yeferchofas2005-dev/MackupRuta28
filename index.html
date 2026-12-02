@@ -51,9 +51,16 @@
   <!-- =========================================================
        PANTALLA 2: GARAJE 3D (ESTILO LOS SANTOS CUSTOMS + RUTA28)
        ========================================================= -->
-  <section id="screen-garage" class="screen">
+  <section id="screen-garage" class="screen mobile-tab-lsc">
     <!-- Canvas 3D del Garaje (Fondo interactivo 360°) -->
     <canvas id="garage-canvas"></canvas>
+
+    <!-- Selector de pestañas exclusivo para móvil vertical -->
+    <div class="mobile-garage-tabs" id="mobile-garage-tabs">
+      <button type="button" class="mob-tab-btn active" data-mob-tab="lsc">🔧 Taller LSC</button>
+      <button type="button" class="mob-tab-btn" data-mob-tab="map">📍 Mapa Ruta28</button>
+      <button type="button" class="mob-tab-btn" data-mob-tab="stats">📊 Stats</button>
+    </div>
 
     <!-- Barra Superior -->
     <header class="garage-topbar">

@@ -24,6 +24,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-dark);
   color: var(--text-main);
@@ -40,6 +41,18 @@ html, body {
   display: none;
   width: 100%;
   height: 100%;
+  height: 100dvh;
+}
+
+.mobile-garage-tabs {
+  display: none;
+}
+
+#garage-canvas,
+#ruta28-map-canvas,
+#ruta28-map-expanded,
+#race-canvas {
+  touch-action: none;
 }
 
 .screen.active {
@@ -1664,12 +1677,27 @@ button:active {
   font-size: 12px;
 }
 
-@media (max-width: 900px) {
+/* =========================================================
+   RESPONSIVE: TABLETAS Y PORTÁTILES PEQUEÑOS (<= 1024px)
+   ========================================================= */
+@media (max-width: 1024px) {
+  .garage-topbar {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .topbar-left, .topbar-center, .topbar-right {
+    gap: 8px;
+  }
+  .car-selector-name {
+    min-width: 130px;
+  }
   .lsc-sidebar {
-    width: 280px;
+    width: 295px;
+    left: 10px;
   }
   .garage-right-panel {
-    width: 220px;
+    width: 228px;
+    right: 10px;
   }
   .cards-track {
     grid-template-columns: repeat(2, 1fr);
@@ -1677,5 +1705,633 @@ button:active {
   .scanner-steps-grid,
   .expanded-map-layout {
     grid-template-columns: 1fr;
+  }
+  #ruta28-map-expanded {
+    height: 240px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE: CELULARES EN VERTICAL (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Login cómodo en pantallas chicas */
+  #screen-login.active {
+    overflow-y: auto;
+    padding: 18px 0;
+    align-items: flex-start;
+  }
+  .login-container {
+    margin: auto;
+    gap: 16px;
+  }
+  .brand-logo {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+  .login-card {
+    padding: 18px;
+  }
+
+  /* Garaje 3D: Topbar compacto en 2 filas */
+  .garage-topbar {
+    height: auto;
+    padding: 8px 10px 6px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    background: linear-gradient(180deg, rgba(8, 10, 16, 0.96) 75%, transparent);
+  }
+  .topbar-left {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ruta28-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .ruta28-pill strong {
+    white-space: nowrap;
+  }
+  .user-pill {
+    padding: 3px 7px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .topbar-right {
+    order: 2;
+  }
+  .money-display {
+    padding: 4px 9px;
+  }
+  .money-cash {
+    font-size: 15px;
+  }
+  .money-delta {
+    font-size: 11px;
+  }
+  .topbar-center {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #btn-open-scanner {
+    padding: 7px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .car-selector-bar {
+    flex: 1;
+    justify-content: space-between;
+    padding: 3px 6px;
+    gap: 6px;
+    min-width: 0;
+  }
+  .car-selector-name {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .car-selector-name strong {
+    display: block;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Pestañas móviles sobre el panel inferior */
+  .mobile-garage-tabs {
+    display: flex;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: calc(41dvh + 66px);
+    gap: 6px;
+    z-index: 14;
+  }
+  .mob-tab-btn {
+    flex: 1;
+    background: rgba(12, 16, 24, 0.88);
+    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .mob-tab-btn.active {
+    background: var(--accent-amber);
+    color: #0b0e14;
+    border-color: var(--accent-amber);
+  }
+
+  /* Panel inferior unificado para Taller / Mapa */
+  .lsc-sidebar {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 64px;
+    width: auto;
+    height: 41dvh;
+    border-radius: 10px;
+  }
+  .lsc-logo-box {
+    display: none;
+  }
+  .lsc-workshop-banner {
+    padding: 6px 10px;
+  }
+  .lsc-item {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  /* Por defecto en móvil (Taller LSC): ocultar widget mapa dentro del sidebar */
+  #screen-garage.mobile-tab-lsc .lsc-map-widget {
+    display: none;
+  }
+
+  /* En pestaña Mapa: mostrar solo el mapa a tamaño completo del panel */
+  #screen-garage.mobile-tab-map .lsc-header,
+  #screen-garage.mobile-tab-map .lsc-nav-bar,
+  #screen-garage.mobile-tab-map .lsc-list,
+  #screen-garage.mobile-tab-map .lsc-footer-actions {
+    display: none;
+  }
+  #screen-garage.mobile-tab-map .lsc-map-widget {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-top: none;
+  }
+  #screen-garage.mobile-tab-map .map-canvas-wrap {
+    flex: 1;
+    height: auto;
+  }
+
+  /* En pestaña Stats: ocultar sidebar y mostrar tarjeta de stats en el mismo espacio */
+  #screen-garage.mobile-tab-stats .lsc-sidebar {
+    display: none;
+  }
+
+  .garage-right-panel {
+    position: static;
+    width: auto;
+    pointer-events: none;
+  }
+  .stats-card {
+    display: none;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 64px;
+    height: 41dvh;
+    overflow-y: auto;
+    z-index: 12;
+  }
+  #screen-garage.mobile-tab-stats .stats-card {
+    display: flex;
+  }
+
+  /* Botones flotantes 360° arriba derecha debajo del topbar */
+  .viewer360-controls {
+    position: absolute;
+    top: 96px;
+    right: 8px;
+    z-index: 11;
+    margin-top: 0;
+    gap: 5px;
+  }
+  .viewer360-controls .btn-glass {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .viewer360-hint {
+    display: none;
+  }
+
+  /* Botón grande de MODOS DE JUEGO fijo abajo */
+  .btn-play-big {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: 50px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 14;
+  }
+  .btn-play-big span {
+    font-size: 14px;
+  }
+  .btn-play-big small {
+    font-size: 11px;
+  }
+
+  /* Pantalla 3: Modos y Pistas en móvil */
+  #screen-modes.active {
+    padding: 14px 12px;
+    overflow-y: auto;
+    gap: 12px;
+  }
+  .modes-title h2 {
+    font-size: 19px;
+  }
+  .btn-settings {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+  }
+  .modes-stage {
+    gap: 14px;
+  }
+  .carousel-arrow {
+    display: none;
+  }
+  .cards-track {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .choice-card {
+    padding: 10px;
+    gap: 4px;
+  }
+  .choice-icon {
+    font-size: 22px;
+  }
+  .choice-card h3 {
+    font-size: 13px;
+  }
+  .choice-card p {
+    font-size: 11px;
+  }
+  .modes-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+  .modes-summary {
+    order: -1;
+    flex: 1 1 100%;
+    font-size: 12px;
+  }
+  .btn-change-car {
+    flex: 1;
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .btn-change-car strong {
+    font-size: 12px;
+  }
+  .btn-sketch-play {
+    flex: 1;
+    font-size: 18px;
+    padding: 12px 16px;
+  }
+
+  /* Pantalla 4: HUD de Carrera 3D en móvil */
+  .race-hud-tl {
+    top: 8px;
+    left: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: 58vw;
+  }
+  .speedo-cluster {
+    width: 76px;
+    height: 76px;
+  }
+  .speedo-kmh {
+    font-size: 18px;
+  }
+  .speedo-unit {
+    font-size: 8px;
+  }
+  .speedo-gear {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .race-meta {
+    padding: 6px 8px;
+  }
+  .meta-pos {
+    font-size: 15px;
+  }
+  .meta-lap {
+    font-size: 12px;
+  }
+  .meta-mode-badge {
+    font-size: 9px;
+  }
+  .race-minimap-box {
+    padding: 2px;
+  }
+  #race-minimap {
+    width: 68px;
+    height: 68px;
+  }
+  .race-hud-tr {
+    top: 8px;
+    right: 8px;
+    gap: 6px;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+  .score-time-box {
+    padding: 6px 9px;
+  }
+  .hud-score-line strong, .hud-time-line strong {
+    font-size: 13px;
+  }
+  .btn-hud-square {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+  .race-center-banner {
+    font-size: 56px;
+  }
+  .keyboard-hint {
+    display: none;
+  }
+  .race-controls-bl {
+    bottom: 12px;
+    left: 10px;
+  }
+  .joystick-zone {
+    width: 106px;
+    height: 106px;
+  }
+  .joystick-knob {
+    width: 44px;
+    height: 44px;
+  }
+  .race-controls-br {
+    bottom: 12px;
+    right: 10px;
+    gap: 8px;
+  }
+  .action-buttons-top {
+    gap: 8px;
+  }
+  .btn-circle-nitro {
+    width: 60px;
+    height: 60px;
+    font-size: 9px;
+  }
+  .btn-circle-drift {
+    width: 54px;
+    height: 54px;
+    font-size: 10px;
+  }
+  .pedals-row {
+    gap: 8px;
+  }
+  .pedal-brake {
+    width: 54px;
+    height: 62px;
+    font-size: 10px;
+  }
+  .pedal-accel {
+    width: 54px;
+    height: 88px;
+    font-size: 10px;
+  }
+
+  /* Modales en móvil */
+  .modal {
+    padding: 8px;
+  }
+  .modal-card {
+    padding: 14px 16px;
+    max-height: 94dvh;
+  }
+  .modal-header h3 {
+    font-size: 15px;
+  }
+  #ruta28-map-expanded {
+    height: 200px;
+  }
+  .workshops-directory {
+    max-height: 180px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE: TELÉFONOS MUY ANGOSTOS (<= 390px)
+   ========================================================= */
+@media (max-width: 390px) {
+  .joystick-zone {
+    width: 94px;
+    height: 94px;
+  }
+  .joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+  .pedal-brake {
+    width: 48px;
+    height: 56px;
+  }
+  .pedal-accel {
+    width: 48px;
+    height: 80px;
+  }
+  .btn-circle-nitro {
+    width: 54px;
+    height: 54px;
+  }
+  .btn-circle-drift {
+    width: 48px;
+    height: 48px;
+  }
+  #btn-open-scanner {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE: CELULARES EN HORIZONTAL (LANDSCAPE)
+   ========================================================= */
+@media (max-height: 540px) and (max-width: 960px) {
+  #screen-login.active {
+    overflow-y: auto;
+    padding: 10px 0;
+  }
+  .login-container {
+    gap: 10px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .login-card {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  /* En horizontal restauramos 3 columnas compactas para Garaje 3D */
+  .mobile-garage-tabs {
+    display: none;
+  }
+  .garage-topbar {
+    height: 46px;
+    padding: 0 10px;
+    flex-wrap: nowrap;
+  }
+  .topbar-center {
+    flex: initial;
+  }
+  .ruta28-pill, .user-pill {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  .car-selector-name {
+    min-width: 115px;
+  }
+  .money-cash {
+    font-size: 15px;
+  }
+
+  .lsc-sidebar {
+    display: flex !important;
+    top: 50px;
+    left: 8px;
+    right: auto;
+    bottom: 8px;
+    width: 245px;
+    height: auto;
+  }
+  .lsc-header {
+    display: block !important;
+  }
+  .lsc-nav-bar {
+    display: flex !important;
+    flex-direction: row;
+    padding: 4px 10px;
+  }
+  .lsc-footer-actions {
+    display: flex !important;
+    flex-direction: column;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .lsc-preview-info {
+    display: none;
+  }
+  .lsc-list {
+    display: block !important;
+    min-height: 55px;
+  }
+  .lsc-logo-box {
+    display: none;
+  }
+  .lsc-map-widget {
+    display: block !important;
+  }
+  .map-canvas-wrap {
+    height: 82px;
+  }
+
+  .garage-right-panel {
+    position: absolute;
+    top: 50px;
+    right: 8px;
+    bottom: 8px;
+    width: 195px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stats-card {
+    display: flex !important;
+    position: static;
+    height: auto;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .stat-row {
+    grid-template-columns: 74px 1fr 22px;
+    font-size: 10px;
+  }
+  .car-source-tag, .viewer360-hint {
+    display: none;
+  }
+  .viewer360-controls {
+    position: static;
+  }
+  .btn-play-big {
+    position: static;
+    height: auto;
+    padding: 9px 12px;
+    display: block;
+  }
+  .btn-play-big span {
+    font-size: 13px;
+  }
+  .btn-play-big small {
+    display: none;
+  }
+
+  /* Modos y Pistas en horizontal */
+  #screen-modes.active {
+    padding: 10px 16px;
+    overflow-y: auto;
+  }
+  .modes-title h2 {
+    font-size: 18px;
+  }
+  .cards-track {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .choice-card {
+    padding: 8px;
+  }
+  .choice-card p {
+    display: none;
+  }
+
+  /* Carrera 3D en horizontal */
+  .speedo-cluster {
+    width: 72px;
+    height: 72px;
+  }
+  .speedo-kmh {
+    font-size: 17px;
+  }
+  #race-minimap {
+    width: 68px;
+    height: 68px;
+  }
+  .joystick-zone {
+    width: 90px;
+    height: 90px;
+  }
+  .joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+  .keyboard-hint {
+    display: none;
+  }
+  .btn-circle-nitro {
+    width: 54px;
+    height: 54px;
+  }
+  .btn-circle-drift {
+    width: 48px;
+    height: 48px;
+  }
+  .pedal-brake {
+    width: 50px;
+    height: 52px;
+  }
+  .pedal-accel {
+    width: 50px;
+    height: 76px;
   }
 }

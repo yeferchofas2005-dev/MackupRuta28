@@ -31,13 +31,13 @@
       this.scene.background = new THREE.Color(0x10141d);
       this.scene.fog = new THREE.Fog(0x10141d, 14, 34);
 
-      const w = this.canvas.clientWidth || window.innerWidth;
-      const h = this.canvas.clientHeight || window.innerHeight;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
       this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
 
       this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
-      this.renderer.setSize(w, h);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(w, h, false);
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -45,6 +45,7 @@
       this._bindPointerControls();
 
       window.addEventListener('resize', () => this.resize());
+      window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 160));
     }
 
     _buildWorkshopEnvironment() {
@@ -224,11 +225,12 @@
 
     resize() {
       if (!this.renderer || !this.camera) return;
-      const w = this.canvas.clientWidth || window.innerWidth;
-      const h = this.canvas.clientHeight || window.innerHeight;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w <= 0 || h <= 0) return;
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
+      this.renderer.setSize(w, h, false);
     }
 
     start() {
@@ -243,11 +245,12 @@
           this.yaw += 0.0045;
         }
 
-        // En móvil vertical subimos visualmente el vehículo para despejar el panel inferior
+        // Ajuste de encuadre según orientación móvil / escritorio
         const isMobilePortrait = window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
-        const targetX = isMobilePortrait ? 0 : -0.35;
-        const targetY = isMobilePortrait ? -0.55 : 0.85;
-        const effectiveDist = isMobilePortrait ? Math.max(this.distance, 6.9) : this.distance;
+        const isMobileLandscape = window.innerHeight <= 560 && window.innerWidth <= 1200;
+        const targetX = isMobilePortrait ? 0 : isMobileLandscape ? 0.05 : -0.35;
+        const targetY = isMobilePortrait ? -0.55 : isMobileLandscape ? 0.62 : 0.85;
+        const effectiveDist = isMobilePortrait ? Math.max(this.distance, 6.9) : isMobileLandscape ? Math.max(this.distance, 6.6) : this.distance;
         const cx = targetX + effectiveDist * Math.sin(this.yaw) * Math.cos(this.pitch);
         const cy = targetY + effectiveDist * Math.sin(this.pitch);
         const cz = effectiveDist * Math.cos(this.yaw) * Math.cos(this.pitch);

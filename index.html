@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ruta28 Customs & Racing 3D — Mockup</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Three.js r128 (Global build compatible con file:// y http://) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- Alerta si Three.js no cargó (sin internet) -->
+  <div id="three-fallback" class="hidden">
+    <div class="modal-card">
+      <h2>Motor 3D requiere Three.js</h2>
+      <p>No se pudo cargar Three.js desde el CDN. Verifica tu conexión a internet y recarga la página.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA 1: INICIO DE SESIÓN
+       ========================================================= -->
+  <section id="screen-login" class="screen active">
+    <div class="login-bg-grid"></div>
+    <div class="login-container">
+      <div class="brand-badge">
+        <span class="brand-tag">CADENA DE TALLERES AUTORIZADOS</span>
+        <h1 class="brand-logo">RUTA<span>28</span> <small>3D RACING</small></h1>
+        <p class="brand-sub">Escanea tu vehículo con IA, cotiza en tu taller más cercano y compite en 3D.</p>
+      </div>
+
+      <form id="login-form" class="login-card">
+        <h2>Iniciar Sesión</h2>
+        <div class="input-group">
+          <label for="login-user">Usuario</label>
+          <input type="text" id="login-user" placeholder="Ej: piloto28" autocomplete="username" required />
+        </div>
+        <div class="input-group">
+          <label for="login-pass">Contraseña</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn-primary btn-glow">ENTRAR AL GARAJE 3D</button>
+        <div class="login-helpers">
+          <button type="button" id="btn-demo-login" class="btn-ghost">Usar cuenta demo (piloto28 / ruta28)</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 2: GARAJE 3D (ESTILO LOS SANTOS CUSTOMS + RUTA28)
+       ========================================================= -->
+  <section id="screen-garage" class="screen">
+    <!-- Canvas 3D del Garaje (Fondo interactivo 360°) -->
+    <canvas id="garage-canvas"></canvas>
+
+    <!-- Barra Superior -->
+    <header class="garage-topbar">
+      <div class="topbar-left">
+        <div class="ruta28-pill">
+          <span class="dot-live"></span>
+          <strong>RUTA 28</strong> CUSTOMS
+        </div>
+        <div class="user-pill">
+          <span id="hud-username">Piloto</span>
+          <button id="btn-logout" class="btn-mini" title="Cerrar sesión">Salir</button>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button id="btn-open-scanner" class="btn-accent">
+          <span class="icon">📷</span> Escáner IA 3D (Subir Fotos)
+        </button>
+        <div class="car-selector-bar">
+          <button id="btn-prev-car" class="btn-icon" title="Vehículo anterior">◀</button>
+          <div class="car-selector-name">
+            <small id="garage-car-badge">Vehículo 1/4</small>
+            <strong id="garage-car-name">Kia Picanto GT #72</strong>
+          </div>
+          <button id="btn-next-car" class="btn-icon" title="Siguiente vehículo">▶</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="money-display">
+          <div id="player-money" class="money-cash">$120,000</div>
+          <div id="quote-delta" class="money-delta hidden">-$0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Panel Izquierdo: Menú estilo Los Santos Customs + Mapa de Talleres debajo -->
+    <aside class="lsc-sidebar">
+      <!-- Encabezado LSC / Ruta28 -->
+      <div class="lsc-header">
+        <div class="lsc-logo-box">
+          <span class="lsc-script">Ruta 28</span>
+          <span class="lsc-sub">CUSTOMS &bull; COTIZADOR</span>
+        </div>
+        <div class="lsc-workshop-banner" id="active-workshop-banner">
+          <div>
+            <strong id="ws-name">Ruta28 - 7 de Agosto</strong>
+            <small id="ws-specialty">Especialidad: Urbano &bull; Precios Base (1.0x)</small>
+          </div>
+          <span id="ws-distance" class="ws-dist-badge">0.8 km</span>
+        </div>
+      </div>
+
+      <!-- Navegación del Menú -->
+      <div class="lsc-nav-bar">
+        <button id="lsc-back-btn" class="lsc-back hidden">◀ Volver</button>
+        <span id="lsc-breadcrumb">CATEGORÍAS PRINCIPALES</span>
+        <span id="lsc-item-count" class="lsc-count"></span>
+      </div>
+
+      <!-- Lista scrolleable del Menú -->
+      <ul id="lsc-menu-list" class="lsc-list"></ul>
+
+      <!-- Barra de acción de cotización / compra -->
+      <div class="lsc-footer-actions">
+        <div id="lsc-preview-info" class="lsc-preview-info">
+          Selecciona una categoría o pieza para cotizar en el taller actual.
+        </div>
+        <div class="lsc-btn-row">
+          <button id="btn-open-quote" class="btn-secondary">📄 Ver Cotización (<span id="quote-count">0</span>)</button>
+          <button id="btn-buy-selected" class="btn-primary hidden">Instalar</button>
+        </div>
+      </div>
+
+      <!-- Mapa Interactivo de Talleres Ruta28 (Estilo Google Maps debajo del menú) -->
+      <div class="lsc-map-widget" id="map-widget">
+        <div class="map-widget-header">
+          <span>📍 Mapa Talleres Ruta28 (Google Maps)</span>
+          <div class="map-widget-controls">
+            <button id="btn-nearest-ws" class="btn-mini" title="Ir al taller más cercano">Más cercano</button>
+            <button id="btn-expand-map" class="btn-mini" title="Ampliar mapa">⤢</button>
+          </div>
+        </div>
+        <div class="map-canvas-wrap" id="mini-map-container">
+          <canvas id="ruta28-map-canvas" width="330" height="165"></canvas>
+          <div class="map-zoom-btns">
+            <button type="button" id="map-zoom-in">+</button>
+            <button type="button" id="map-zoom-out">−</button>
+          </div>
+          <div id="map-tooltip" class="map-tooltip hidden"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Panel Derecho: Estadísticas del Carro + Controles 360° + Botón de Juego -->
+    <aside class="garage-right-panel">
+      <div class="stats-card">
+        <h3>Estadísticas del Vehículo</h3>
+        <div class="stat-row">
+          <span>Velocidad Máx.</span>
+          <div class="stat-bar"><div id="stat-speed" class="stat-fill"></div></div>
+          <strong id="val-speed">72</strong>
+        </div>
+        <div class="stat-row">
+          <span>Aceleración</span>
+          <div class="stat-bar"><div id="stat-accel" class="stat-fill"></div></div>
+          <strong id="val-accel">68</strong>
+        </div>
+        <div class="stat-row">
+          <span>Manejo / Agarre</span>
+          <div class="stat-bar"><div id="stat-handling" class="stat-fill"></div></div>
+          <strong id="val-handling">75</strong>
+        </div>
+        <div class="stat-row">
+          <span>Frenado</span>
+          <div class="stat-bar"><div id="stat-braking" class="stat-fill"></div></div>
+          <strong id="val-braking">70</strong>
+        </div>
+        <div class="stat-row">
+          <span>Capacidad Nitro</span>
+          <div class="stat-bar"><div id="stat-nitro" class="stat-fill stat-nitro"></div></div>
+          <strong id="val-nitro">60</strong>
+        </div>
+        <div class="car-source-tag" id="car-origin-tag">Modelo: Fábrica / Unity 3D</div>
+      </div>
+
+      <div class="viewer360-controls">
+        <button id="btn-toggle-rotate" class="btn-glass active">🔄 Vista 360° Auto</button>
+        <button id="btn-reset-cam" class="btn-glass">🎯 Centrar</button>
+      </div>
+      <div class="viewer360-hint">Arrastra sobre el vehículo para rotar 360° &bull; Rueda para zoom</div>
+
+      <button id="btn-go-modes" class="btn-play-big">
+        <span>🏁 MODOS DE JUEGO</span>
+        <small>Elegir Pista y Correr en 3D &rarr;</small>
+      </button>
+    </aside>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 3: MENÚ DE MODOS DE JUEGO Y PISTAS (BOCETO PÁG. 2)
+       ========================================================= -->
+  <section id="screen-modes" class="screen">
+    <div class="modes-bg"></div>
+    <header class="modes-topbar">
+      <div class="modes-title">
+        <span class="brand-tag">SELECCIÓN DE CARRERA</span>
+        <h2>MODOS DE JUEGO &amp; PISTAS 3D</h2>
+      </div>
+      <button id="btn-open-settings" class="btn-settings" title="Configuración">⚙</button>
+    </header>
+
+    <main class="modes-stage">
+      <!-- Paso 1: Carrusel de Modos de Juego -->
+      <div class="carousel-section">
+        <div class="section-label">1. MODO DE JUEGO</div>
+        <div class="carousel-wrapper">
+          <button id="btn-mode-prev" class="carousel-arrow">❮</button>
+          <div id="modes-cards" class="cards-track"></div>
+          <button id="btn-mode-next" class="carousel-arrow">❯</button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Carrusel de Pistas -->
+      <div class="carousel-section">
+        <div class="section-label">2. PISTA (4 CIRCUITOS 3D)</div>
+        <div class="carousel-wrapper">
+          <button id="btn-track-prev" class="carousel-arrow">❮</button>
+          <div id="tracks-cards" class="cards-track"></div>
+          <button id="btn-track-next" class="carousel-arrow">❯</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="modes-footer">
+      <!-- Inferior Izquierda: Opción de cambio de carro (QT / Cambio de carro del boceto) -->
+      <button id="btn-back-garage" class="btn-change-car">
+        <span class="cc-icon">🚗</span>
+        <div>
+          <small>CAMBIAR CARRO / GARAJE</small>
+          <strong id="modes-selected-car">Kia Picanto GT #72</strong>
+        </div>
+      </button>
+
+      <div class="modes-summary" id="modes-summary-text">
+        Carrera con NPCs &bull; Urbano 7 Agosto
+      </div>
+
+      <!-- Inferior Derecha: Botón Play -->
+      <button id="btn-start-race" class="btn-sketch-play">PLAY ▶</button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 4: JUGABILIDAD 3D (HUD INSPIRADO EN PÁG. 3)
+       ========================================================= -->
+  <section id="screen-race" class="screen">
+    <canvas id="race-canvas"></canvas>
+
+    <!-- HUD Superior Izquierda: Tacómetro + Posición + Vuelta + Minimapa -->
+    <div class="race-hud-tl">
+      <div class="speedo-cluster">
+        <svg class="speedo-svg" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="58" class="speedo-bg" />
+          <path id="rpm-arc" d="" class="speedo-rpm" />
+        </svg>
+        <div class="speedo-text">
+          <div id="hud-speed" class="speedo-kmh">0</div>
+          <div class="speedo-unit">KM/H</div>
+          <div id="hud-gear" class="speedo-gear">1st</div>
+        </div>
+      </div>
+
+      <div class="race-meta">
+        <div class="meta-pos" id="hud-position">1st/6</div>
+        <div class="meta-lap" id="hud-lap">1/3</div>
+        <div class="meta-mode-badge" id="hud-mode-badge">NPCs</div>
+      </div>
+
+      <div class="race-minimap-box">
+        <canvas id="race-minimap" width="120" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- HUD Superior Derecha: Puntuación, Tiempo, Cámara y Pausa -->
+    <div class="race-hud-tr">
+      <div class="score-time-box">
+        <div class="hud-score-line">
+          <small>SCORE</small>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-time-line">
+          <small>TIME</small>
+          <strong id="hud-time">00:00.00</strong>
+        </div>
+        <div id="hud-tournament-info" class="hud-tourney-badge hidden">Ronda 1/3</div>
+      </div>
+      <div class="race-top-btns">
+        <button id="btn-camera-view" class="btn-hud-square" title="Cambiar cámara">🎥</button>
+        <button id="btn-pause-race" class="btn-hud-square" title="Pausa">❚❚</button>
+      </div>
+    </div>
+
+    <!-- Banner Central: Semáforo 3-2-1-GO! / Notificaciones de vuelta / Derrape -->
+    <div id="race-center-banner" class="race-center-banner hidden">3</div>
+    <div id="race-toast" class="race-toast hidden"></div>
+
+    <!-- Controles Táctiles / Mouse en pantalla (Fiel a página 3) -->
+    <!-- Inferior Izquierda: Mini Joystick de movilidad -->
+    <div class="race-controls-bl">
+      <div id="joystick-zone" class="joystick-zone">
+        <div class="joystick-arrows">
+          <span class="arr-up">▲</span>
+          <span class="arr-left">◀</span>
+          <span class="arr-right">▶</span>
+          <span class="arr-down">▼</span>
+        </div>
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <div class="keyboard-hint">Teclado: WASD / Flechas &bull; Shift: Derrape &bull; Espacio: Nitro</div>
+    </div>
+
+    <!-- Inferior Derecha: Nitro, Derrape, Freno, Acelerador -->
+    <div class="race-controls-br">
+      <div class="action-buttons-top">
+        <button id="btn-nitro" class="btn-circle-nitro">
+          <span class="nitro-flame">🔥</span>
+          <span class="nitro-label">NITRO</span>
+          <strong id="hud-nitro-pct">100%</strong>
+        </button>
+        <button id="btn-drift" class="btn-circle-drift">
+          <span class="drift-icon">💨</span>
+          <span>DRIFT</span>
+        </button>
+      </div>
+      <div class="pedals-row">
+        <button id="btn-brake" class="pedal pedal-brake" title="Freno / Reversa">
+          <span>FRENO</span>
+        </button>
+        <button id="btn-accel" class="pedal pedal-accel" title="Acelerar">
+          <span>ACELERAR</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODALES GLOBALES
+       ========================================================= -->
+
+  <!-- Modal 1: Escáner IA 3D (Subir fotos -> Crear Modelo 3D) -->
+  <div id="modal-scanner" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>📷 Escáner IA 3D de Vehículos — Ruta28 Studio</h3>
+        <button class="modal-close" data-close="modal-scanner">&times;</button>
+      </div>
+      <div class="scanner-body">
+        <div class="scanner-steps-grid">
+          <div class="scanner-left">
+            <label class="upload-dropzone" id="scanner-dropzone">
+              <input type="file" id="scanner-file-input" accept="image/*" multiple hidden />
+              <div class="upload-icon">📸</div>
+              <strong>Adjunta o arrastra fotos de tu automóvil</strong>
+              <small>Frontal, lateral y trasera (JPG, PNG) o toma desde la app</small>
+            </label>
+
+            <div class="scanner-samples">
+              <span>¿Sin fotos a mano? Prueba un escaneo rápido:</span>
+              <div class="sample-btns">
+                <button type="button" class="btn-mini sample-car-btn" data-sample="sport">Deportivo Rojo</button>
+                <button type="button" class="btn-mini sample-car-btn" data-sample="hatch">Compacto Azul</button>
+                <button type="button" class="btn-mini sample-car-btn" data-sample="suv">4x4 Verde</button>
+              </div>
+            </div>
+
+            <div id="scanner-thumbs" class="scanner-thumbs"></div>
+
+            <div class="scanner-form">
+              <div class="input-group">
+                <label for="scan-car-name">Nombre de tu vehículo</label>
+                <input type="text" id="scan-car-name" value="Mi Auto Escaneado IA" maxlength="26" />
+              </div>
+              <div class="input-group">
+                <label for="scan-car-body">Tipo de carrocería detectada por IA</label>
+                <select id="scan-car-body">
+                  <option value="hatchback">Hatchback / Urbano (Compacto)</option>
+                  <option value="coupe">Deportivo Coupé</option>
+                  <option value="sedan">Sedán Deportivo</option>
+                  <option value="offroad">Camioneta / Todo Terreno 4x4</option>
+                  <option value="formula">Monoplaza / Fórmula</option>
+                </select>
+              </div>
+              <div class="input-group inline-color">
+                <label for="scan-car-color">Color extraído de la foto:</label>
+                <input type="color" id="scan-car-color" value="#e63946" />
+              </div>
+            </div>
+          </div>
+
+          <div class="scanner-right">
+            <div class="scanner-preview-box">
+              <canvas id="scanner-preview-canvas" width="320" height="220"></canvas>
+              <div id="scanner-scan-line" class="scan-laser hidden"></div>
+              <div id="scanner-overlay-status" class="scanner-status-badge">Listo para escanear</div>
+            </div>
+            <div class="scan-progress-wrap">
+              <div class="scan-progress-bar"><div id="scan-progress-fill"></div></div>
+              <small id="scan-progress-label">Sube al menos 1 imagen o elige una muestra para iniciar la reconstrucción 3D.</small>
+            </div>
+            <div class="scanner-actions">
+              <button id="btn-run-ai-scan" class="btn-primary" disabled>⚡ Generar Modelo 3D con IA</button>
+              <button id="btn-save-scanned-car" class="btn-accent hidden">✅ Cargar al Garaje 3D</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Cotización del Taller Seleccionado -->
+  <div id="modal-quote" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📄 Cotización Ruta28</h3>
+        <button class="modal-close" data-close="modal-quote">&times;</button>
+      </div>
+      <div class="quote-workshop-info">
+        <strong id="quote-ws-name">Ruta28 - 7 de Agosto</strong>
+        <small id="quote-ws-address">Calle 63 #24-18 &bull; Multiplicador: 1.0x</small>
+      </div>
+      <div id="quote-items-list" class="quote-list"></div>
+      <div class="quote-total-row">
+        <span>Total Cotización:</span>
+        <strong id="quote-total-price">$0</strong>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-clear-quote" class="btn-ghost">Limpiar</button>
+        <button id="btn-apply-quote" class="btn-primary">Confirmar e Instalar Todo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Mapa Expandido -->
+  <div id="modal-map" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>🗺 Red de Talleres Autorizados Ruta28 (Google Maps)</h3>
+        <button class="modal-close" data-close="modal-map">&times;</button>
+      </div>
+      <div class="expanded-map-layout">
+        <div class="expanded-map-canvas-wrap">
+          <canvas id="ruta28-map-expanded" width="560" height="360"></canvas>
+        </div>
+        <div class="workshops-directory" id="workshops-directory"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Configuración -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙ Configuración del Juego</h3>
+        <button class="modal-close" data-close="modal-settings">&times;</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-item">
+          <span>Sonido / Motor WebAudio</span>
+          <input type="checkbox" id="set-audio" checked />
+        </label>
+        <label class="setting-item">
+          <span>Calidad Gráfica 3D</span>
+          <select id="set-quality">
+            <option value="high">Alta (Sombras y Reflejos)</option>
+            <option value="medium" selected>Media (Equilibrada)</option>
+            <option value="low">Baja (Máximo FPS)</option>
+          </select>
+        </label>
+        <label class="setting-item">
+          <span>Sensibilidad de Dirección</span>
+          <input type="range" id="set-sensitivity" min="0.5" max="1.8" step="0.1" value="1.0" />
+        </label>
+        <label class="setting-item">
+          <span>Vueltas por Carrera (NPCs / Torneo)</span>
+          <select id="set-laps">
+            <option value="2">2 Vueltas</option>
+            <option value="3" selected>3 Vueltas</option>
+            <option value="5">5 Vueltas</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" data-close="modal-settings">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Pausa en Carrera -->
+  <div id="modal-pause" class="modal hidden">
+    <div class="modal-card modal-small">
+      <h3>⏸ CARRERA EN PAUSA</h3>
+      <div class="pause-actions">
+        <button id="btn-resume-race" class="btn-primary">Continuar</button>
+        <button id="btn-restart-race" class="btn-secondary">Reiniciar Pista</button>
+        <button id="btn-quit-to-modes" class="btn-ghost">Salir a Modos de Juego</button>
+        <button id="btn-quit-to-garage" class="btn-ghost">Volver al Garaje 3D</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Resultados de Carrera / Torneo -->
+  <div id="modal-results" class="modal hidden">
+    <div class="modal-card">
+      <div class="results-trophy" id="res-trophy">🏆</div>
+      <h2 id="res-title">¡CARRERA FINALIZADA!</h2>
+      <p id="res-subtitle" class="res-sub">Urbano 7 Agosto &bull; Carrera con NPCs</p>
+      <div class="results-grid">
+        <div class="res-stat"><span>Posición</span><strong id="res-pos">1° / 6</strong></div>
+        <div class="res-stat"><span>Tiempo Total</span><strong id="res-time">01:34.68</strong></div>
+        <div class="res-stat"><span>Score</span><strong id="res-score">4,250</strong></div>
+        <div class="res-stat"><span>Recompensa</span><strong id="res-reward" class="text-green">+$15,000</strong></div>
+      </div>
+      <div id="res-tourney-box" class="tourney-standings hidden"></div>
+      <div class="modal-actions">
+        <button id="btn-res-garage" class="btn-secondary">Ir al Garaje 3D</button>
+        <button id="btn-res-next" class="btn-primary">Volver a Correr</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts de la aplicación (en orden de dependencias) -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/car-builder.js"></script>
+  <script defer src="js/map-ui.js"></script>
+  <script defer src="js/garage3d.js"></script>
+  <script defer src="js/scanner.js"></script>
+  <script defer src="js/race3d.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

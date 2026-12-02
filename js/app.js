@@ -770,16 +770,24 @@
 
     // Pestañas móviles del Garaje (Taller / Mapa / Stats)
     const garageScreenEl = document.getElementById('screen-garage');
+    const setMobileGarageTab = (tab) => {
+      document.querySelectorAll('.mob-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mobTab === tab);
+      });
+      garageScreenEl.classList.remove('mobile-tab-lsc', 'mobile-tab-map', 'mobile-tab-stats');
+      garageScreenEl.classList.add('mobile-tab-' + tab);
+      if (tab === 'map' && mapUI) mapUI.render();
+    };
     document.querySelectorAll('.mob-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const tab = btn.dataset.mobTab;
         Ruta28.audio.playClick();
-        document.querySelectorAll('.mob-tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        garageScreenEl.classList.remove('mobile-tab-lsc', 'mobile-tab-map', 'mobile-tab-stats');
-        garageScreenEl.classList.add('mobile-tab-' + tab);
-        if (tab === 'map' && mapUI) mapUI.render();
+        setMobileGarageTab(btn.dataset.mobTab);
       });
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerHeight <= 560 && garageScreenEl.classList.contains('mobile-tab-stats')) {
+        setMobileGarageTab('lsc');
+      }
     });
 
     // Cerrar modales con botón [data-close]

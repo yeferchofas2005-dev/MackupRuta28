@@ -62,9 +62,9 @@
       const knob = document.getElementById('joystick-knob');
       if (zone && knob) {
         let joyActive = false;
-        const maxR = 42;
         const updateJoy = (clientX, clientY) => {
           const rect = zone.getBoundingClientRect();
+          const maxR = Math.max(24, (rect.width - knob.offsetWidth) / 2);
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
           let dx = clientX - cx;
@@ -77,8 +77,8 @@
           knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
           this.touch.steer = dx / maxR;
           // Permitir acelerar/frenar ligeramente desde el joystick si se empuja arriba/abajo
-          this.touch.joyThrottle = dy < -14 ? Math.min(1, -dy / maxR) : 0;
-          this.touch.joyBrake = dy > 16 ? Math.min(1, dy / maxR) : 0;
+          this.touch.joyThrottle = dy < -(maxR * 0.35) ? Math.min(1, -dy / maxR) : 0;
+          this.touch.joyBrake = dy > (maxR * 0.38) ? Math.min(1, dy / maxR) : 0;
         };
         const resetJoy = () => {
           joyActive = false;

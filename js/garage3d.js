@@ -243,12 +243,14 @@
           this.yaw += 0.0045;
         }
 
-        // Desplazamos un poco el foco hacia la izquierda para que el carro quede bien centrado entre los dos paneles
-        const targetX = -0.35;
-        const targetY = 0.85;
-        const cx = targetX + this.distance * Math.sin(this.yaw) * Math.cos(this.pitch);
-        const cy = targetY + this.distance * Math.sin(this.pitch);
-        const cz = this.distance * Math.cos(this.yaw) * Math.cos(this.pitch);
+        // En móvil vertical subimos visualmente el vehículo para despejar el panel inferior
+        const isMobilePortrait = window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
+        const targetX = isMobilePortrait ? 0 : -0.35;
+        const targetY = isMobilePortrait ? -0.55 : 0.85;
+        const effectiveDist = isMobilePortrait ? Math.max(this.distance, 6.9) : this.distance;
+        const cx = targetX + effectiveDist * Math.sin(this.yaw) * Math.cos(this.pitch);
+        const cy = targetY + effectiveDist * Math.sin(this.pitch);
+        const cz = effectiveDist * Math.cos(this.yaw) * Math.cos(this.pitch);
 
         this.camera.position.set(cx, cy, cz);
         this.camera.lookAt(targetX, targetY, 0);
